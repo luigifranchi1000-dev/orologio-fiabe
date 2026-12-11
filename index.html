@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L’orologio delle fiabe</title>
+<meta name="description" content="Inventa la trama di una fiaba con l’orologio digitale.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>⏰</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;800&family=Atkinson+Hyperlegible:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9f1ee;--card:#fff;--ink:#1d2b4f;--soft:#5b6785;--line:#9fb3ad;--accent:#a8236b;--on:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141b2d;--card:#202a43;--ink:#eef1fa;--soft:#aab4d0;--line:#4b587c;--accent:#f27ab8;--on:#1d1030;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141b2d;--card:#202a43;--ink:#eef1fa;--soft:#aab4d0;--line:#4b587c;--accent:#f27ab8;--on:#1d1030;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:1060px;margin:auto;padding:20px 16px;display:grid;gap:24px;grid-template-columns:minmax(0,420px) minmax(0,1fr)}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+h1,h2,button{font-family:Grandstander,system-ui,sans-serif}
+h1{margin:0;font-size:2.1rem;line-height:1.1;grid-column:1/-1;text-align:center}
+.left{text-align:center}
+.orologio{background:#081410;color:#5dffb0;border:10px solid #3a4560;border-radius:22px;padding:16px;min-height:300px;display:flex;flex-direction:column;font-family:VT323,monospace;text-shadow:0 0 8px #2bd98a}
+#ora{font-size:3rem;line-height:1;border-bottom:2px dashed #1f5c42;padding-bottom:8px}
+#schermo{flex:1;display:flex;align-items:center;justify-content:center;font-size:2.1rem;line-height:1.15;margin:0;padding-top:10px;overflow-wrap:anywhere}
+#turno{font-weight:700;min-height:3em;margin:12px 0}
+button{font-size:1.2rem;font-weight:800;border-radius:40px;padding:12px 30px;border:2px solid var(--accent);background:var(--accent);color:var(--on);cursor:pointer;margin:4px}
+button.sec{background:transparent;color:var(--ink);border-color:var(--line);font-size:1rem}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:1fr 1fr;align-content:start}
+li{grid-column:1/-1;background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:10px 14px;min-height:78px}
+li:nth-child(-n+2){grid-column:auto}
+li.on{border-color:var(--accent);border-style:solid;border-width:3px}
+li.full{border-style:solid}
+h2{margin:0;font-size:.95rem;font-weight:500;color:var(--soft)}
+li p{margin:4px 0 0;font-size:1.1rem}
+li.fine{background:var(--ink);color:var(--bg);border:0;text-align:center;font:800 1.8rem/58px Grandstander,system-ui,sans-serif}
+</style>
+</head>
+<body>
+<main>
+<h1>L’orologio delle fiabe</h1>
+<section class="left">
+  <div class="orologio"><div id="ora" aria-hidden="true">00:00</div><p id="schermo"></p></div>
+  <p id="turno" aria-live="polite"></p>
+  <button id="gira">Avvia l’orologio</button><br>
+  <button class="sec" id="rifai">Nuova fiaba</button>
+  <button class="sec" id="copia">Copia la trama</button>
+</section>
+<ol id="box"></ol>
+</main>
+<script>
+const eroi=["🧵 Una giovane sarta","🐑 Un pastorello","👑 La figlia del re","🍞 Il garzone del fornaio","🦊 Una volpe parlante","🎻 Un suonatore girovago","⚓ Un giovane mozzo","🌿 Una piccola erborista","🐈 Un gatto con il cappello","🔨 L’apprendista del fabbro","🪿 La guardiana delle oche","🏹 Un’arciera del bosco","🐸 Un ranocchio coraggioso","🕯️ L’aiutante del candelaio"];
+/* Ogni antagonista ha le sue storie: [oggetto o divieto, peripezie 1, 2, 3] */
+const mondi={
+"🐉 Il drago":[
+["Desiderio: il tesoro custodito dal drago",
+["Deve attraversare la Montagna Fumante tra massi roventi.","Un vecchio minatore offre la mappa della tana, ma in cambio vuole tre indovinelli risolti.","Il ponte per la tana è bruciato: bisogna trovare un altro passaggio sopra il burrone."],
+["Nella grotta, una moneta cade e il drago apre un occhio.","Il tesoro è chiuso dietro una porta di ferro: la chiave pende dal collo del drago.","Tra mille oggetti d’oro si nasconde una coppa stregata che immobilizza chi la tocca."],
+["Il drago si sveglia e sbarra l’uscita: per salvarsi bisogna sfidarlo a una gara di astuzia.","Il drago insegue il ladro in volo fino al villaggio.","Una fiammata fa crollare la grotta e restano pochi istanti per fuggire col tesoro."]],
+["Divieto: non svegliare il drago suonando la campana del villaggio",
+["Durante una festa, per gioco, tira la corda della campana: il divieto è infranto!","Un incendio minaccia le case e l’unico modo per avvisare tutti è suonare la campana.","Un mercante imbroglione convince a suonarla, promettendo una ricompensa."],
+["Il drago si desta e porta via tutte le provviste del villaggio.","Il drago soffia un fumo che fa addormentare gli abitanti.","Gli abitanti, infuriati, cacciano chi ha suonato: resta solo il bosco."],
+["Un’eremita rivela che solo una ninna nanna antica può calmare il drago, ma va ritrovata.","Nella tana del drago, bisogna spegnere il suo fuoco con l’acqua della Sorgente Gelata.","Faccia a faccia col drago, scopre che ha una spina nella zampa e deve riuscire a toglierla."]]],
+"🧙‍♀️ La strega":[
+["Desiderio: il libro di incantesimi della strega",
+["Il sentiero del bosco cambia direzione a ogni passo.","Un corvo spia della strega segue ogni mossa.","Per trovare la casa bisogna aiutare un rospo che conosce la strada."],
+["La strega finge di essere una dolce nonnina e offre una torta incantata.","La porta si apre solo a chi dice una parola segreta.","Il libro è sorvegliato da un gatto che non dorme mai."],
+["Il libro, appena aperto, urla e chiama la padrona.","La strega trasforma il ladro in un topolino: serve trovare la formula contraria.","Comincia un inseguimento: la strega vola sulla scopa e bisogna nascondersi."]],
+["Divieto: non mangiare le mele del giardino della strega",
+["Dopo un lungo cammino, la fame è tanta e una mela finisce in bocca.","Un amico ammalato chiede proprio una di quelle mele.","Una gazza fa cadere una mela nella sua bisaccia e la strega crede a un furto."],
+["Sulle braccia cominciano a spuntare foglie.","La strega pretende sette giorni di lavori impossibili.","La strega rapisce il suo più caro amico e lo chiude in una torre."],
+["Per rompere l’incantesimo deve piantare un seme sulla cima della collina prima dell’alba.","Con un trucco, deve far mangiare alla strega una delle sue stesse mele.","Gli animali del giardino, aiutati in passato, indicano dove la strega nasconde la bacchetta."]]],
+"🐺 Il lupo":[
+["Desiderio: il flauto magico che il lupo ha rubato",
+["Le impronte del lupo si perdono nella neve.","Un cinghiale blocca il sentiero e vuole un favore.","Cala la nebbia e si sentono ululati da ogni parte."],
+["Il lupo si traveste da viandante e indica la strada sbagliata.","La tana è circondata dal branco di guardia.","Una trappola di rami nasconde una fossa profonda."],
+["Il lupo suona il flauto e costringe a ballare senza sosta.","Mentre il lupo dorme, il flauto va sfilato dalle sue zampe senza fare rumore.","Il lupo propone un patto ingannevole che bisogna smascherare."]],
+["Divieto: non lasciare il sentiero del bosco",
+["Un campo di fragole attira lontano dal sentiero.","Il pianto di un cucciolo chiama dal fitto degli alberi.","Una scorciatoia sembra perfetta per arrivare prima del buio."],
+["Il lupo si offre come guida e conduce nella direzione opposta.","È notte e il sentiero è sparito.","Il lupo scopre dove abitano i suoi cari e corre là per primo."],
+["Con l’aiuto di un boscaiolo prepara una trappola per il lupo.","Si arrampica su una quercia e inganna il lupo imitando il corno dei cacciatori.","Segue il canto di un usignolo, ritrova la strada e arriva a casa appena in tempo."]]],
+"🧌 L’orco":[
+["Desiderio: gli stivali delle sette leghe dell’orco",
+["Per raggiungere il castello bisogna guadare un fiume in piena.","La moglie dell’orco apre la porta, ma va convinta ad aiutare.","Il cane gigante dell’orco fa la guardia al cancello."],
+["L’orco torna a casa e annusa un odore sospetto.","Gli stivali sono ai piedi dell’orco, che russa sul tavolo.","Viene scoperto e finisce chiuso nella dispensa."],
+["Sfida l’orco a chi mangia di più, usando un trucco.","Infila gli stivali, ma i primi passi portano in un deserto lontanissimo.","L’orco insegue fino a un lago: bisogna farlo finire nel fango."]],
+["Divieto: non aprire la porta rossa nel castello dell’orco",
+["Mentre pulisce il castello, la curiosità vince e apre la porta.","Dietro la porta qualcuno chiede aiuto.","Un colpo di vento fa cadere la chiave rossa proprio ai suoi piedi."],
+["Dietro la porta ci sono prigionieri che aspettano di essere liberati.","La chiave si macchia di blu e l’orco capirà tutto.","Dalla stanza scappa un’oca d’oro, la preferita dell’orco."],
+["Racconta all’orco una storia così lunga da farlo addormentare e fuggire.","Convince l’orco a trasformarsi in qualcosa di piccolissimo e lo chiude in un barattolo.","Guida la fuga di tutti attraverso le cantine allagate."]]],
+"❄️ La regina dei ghiacci":[
+["Desiderio: la fiamma che riporta la primavera",
+["Una bufera cancella ogni traccia lungo il cammino.","Il lago ghiacciato scricchiola sotto i piedi.","Una renna ferita va curata prima di poter proseguire."],
+["Le guardie di neve sorvegliano il palazzo.","Nella sala degli specchi non si distingue il vero dal falso.","La regina offre un mantello che fa dimenticare il motivo del viaggio."],
+["La fiamma è chiusa in un blocco di ghiaccio che si scioglie solo con un ricordo felice.","La regina scatena una valanga contro chi fugge.","Bisogna proteggere la fiamma dal vento fino alla valle."]],
+["Divieto: non ridere davanti alla regina dei ghiacci",
+["Alla corte, un giullare inciampa e scappa una risata.","Un pupazzo di neve fa una smorfia irresistibile.","Il ricordo di uno scherzo fa ridere proprio durante il banchetto."],
+["Il cuore comincia lentamente a diventare di ghiaccio.","La regina congela l’intero villaggio.","Finisce in una prigione di cristallo."],
+["Scopre che la regina è triste da cent’anni e deve riuscire a farla ridere.","Cerca il sasso del sole nella caverna più profonda.","Con l’aiuto di un pettirosso, rompe lo specchio che dà potere alla regina."]]],
+"🏴‍☠️ Il pirata":[
+["Desiderio: la mappa dell’isola felice, nascosta dal pirata",
+["Per salire sulla nave deve nascondersi in un barile.","Una tempesta spinge la sua barchetta tra gli scogli.","Al porto, un vecchio marinaio parla solo in cambio di un favore."],
+["Il pappagallo del pirata comincia a gridare l’allarme.","La mappa è chiusa in un baule con tre serrature.","La ciurma scopre l’intruso e lo chiude nella stiva."],
+["Sfida il pirata a una gara di nodi per vincere la mappa.","Deve camminare sull’asse, ma un delfino arriva in aiuto.","Fugge con la mappa su una scialuppa, inseguito dai cannoni."]],
+["Divieto: non salire sulla nave dalle vele nere",
+["Per recuperare il cappello portato dal vento, sale a bordo.","Una musica misteriosa attira fin sul ponte della nave.","Un finto mercante invita a bordo promettendo dolci."],
+["La nave salpa di notte e la terra sparisce.","Il pirata obbliga a lavorare come sguattero.","Il pirata pretende un riscatto dalla famiglia."],
+["Libera gli altri prigionieri e guida la rivolta.","Convince il pirata che la nave è stregata e lo fa fuggire.","Di notte manovra il timone e riporta la nave in porto."]]],
+"🧙‍♂️ Lo stregone":[
+["Desiderio: la piuma magica dello stregone, che guarisce ogni male",
+["La torre dello stregone appare solo con la luna piena.","Una palude parlante cerca di far perdere la strada.","Una civetta chiede aiuto per il suo nido prima di indicare la via."],
+["Le scale della torre non finiscono mai.","Un’armatura incantata sorveglia la stanza.","Lo stregone mostra cento piume identiche, ma una sola è vera."],
+["Lo stregone trasforma l’intruso in una statua a metà.","Ruba la piuma e scappa mentre la torre trema.","Sfida lo stregone agli indovinelli e deve vincere l’ultimo."]],
+["Divieto: non guardare nello specchio dello stregone",
+["Un riflesso chiama per nome e lo sguardo cade sullo specchio.","Mentre spolvera, il telo dello specchio scivola a terra.","Lo specchio promette di mostrare il futuro."],
+["La propria ombra si stacca e corre dallo stregone.","Si ritrova nel mondo al contrario dentro lo specchio.","Perde la voce, che resta chiusa in un’ampolla."],
+["Trova l’uscita seguendo solo indizi scritti al rovescio.","Mette lo stregone davanti al suo stesso specchio.","Rompe l’ampolla del potere nascosta in cima alla torre."]]],
+"🗿 Il gigante":[
+["Desiderio: l’arpa d’oro del gigante",
+["Si arrampica su una pianta altissima fino alle nuvole.","Un’aquila offre un passaggio in cambio di cibo.","Le orme del gigante sono laghi da attraversare."],
+["La porta di casa è alta come una montagna.","Il gigante sente un rumore e inizia a cercare.","L’arpa sta sullo scaffale più alto della cucina."],
+["L’arpa suona da sola e sveglia il gigante.","Si nasconde in una tazza proprio mentre il gigante vuole bere.","Scappa giù tra le nuvole con il gigante alle spalle."]],
+["Divieto: non attraversare il campo del gigante",
+["Per arrivare in tempo al mercato, taglia per il campo.","La sua capretta scappa proprio tra le spighe.","Un nuovo amico lo sfida a entrare nel campo."],
+["Il gigante lo chiude in una gabbia per uccellini.","Il gigante devia il fiume e lascia il villaggio senz’acqua.","Deve mietere tutto il campo in una sola notte."],
+["Chiede aiuto alle formiche per superare la prova impossibile.","Scopre che il gigante si sente solo e gli propone un patto.","Con una fune fa inciampare il gigante e libera il fiume."]]]};
+const titoli=["Protagonista","Antagonista","Oggetto del desiderio o divieto","Prima peripezia","Seconda peripezia","Terza peripezia"];
+const $=id=>document.getElementById(id);
+let passo=0,scelte=[],timer;
+const cifra=()=>Math.floor(Math.random()*10);
+function pronto(){$("ora").textContent="00:00";$("schermo").textContent=passo<6?"_ _ _":"FINE"}
+function opzioni(){
+  const m=mondi[scelte[1]];
+  if(passo===0)return eroi;
+  if(passo===1)return Object.keys(mondi);
+  if(passo===2)return m.map(s=>s[0]);
+  return m.find(s=>s[0]===scelte[2])[passo-2];
+}
+function mostra(){
+  $("box").innerHTML=titoli.map((t,i)=>`<li class="${i<passo?"full":i===passo?"on":""}"><h2>${t}</h2><p>${scelte[i]||""}</p></li>`).join("")+'<li class="fine">Lieto fine</li>';
+  $("turno").textContent=passo<6?"Ora tocca a: "+titoli[passo].toLowerCase():"La trama è pronta. Adesso raccontate la vostra fiaba!";
+  $("gira").disabled=passo>5;
+}
+$("gira").onclick=()=>{
+  const o=opzioni(),scelta=o[Math.floor(Math.random()*o.length)],parole=scelta.split(" ");
+  $("gira").disabled=true;$("turno").textContent="L’orologio corre…";
+  let t=0,n=0;
+  const batti=()=>{
+    t++;
+    $("ora").textContent=`${cifra()}${cifra()}:${cifra()}${cifra()}`;
+    if(t<=12)$("schermo").textContent="▮".repeat(1+t%6);
+    else if(t%4===1&&n<parole.length)$("schermo").textContent=parole.slice(0,++n).join(" ");
+    else if(n===parole.length){
+      $("ora").textContent="0"+(passo+1)+":00";
+      scelte[passo]=scelta;passo++;mostra();return;
+    }
+    timer=setTimeout(batti,130);
+  };
+  batti();
+};
+$("rifai").onclick=()=>{clearTimeout(timer);passo=0;scelte=[];pronto();mostra()};
+$("copia").onclick=async e=>{
+  const testo=titoli.map((t,i)=>t+": "+(scelte[i]||"…")).join("\n")+"\nLieto fine";
+  try{await navigator.clipboard.writeText(testo);e.target.textContent="Trama copiata"}
+  catch{e.target.textContent="Copia non riuscita: seleziona il testo"}
+  setTimeout(()=>e.target.textContent="Copia la trama",2500);
+};
+pronto();mostra();
+</script>
+</body>
+</html>
